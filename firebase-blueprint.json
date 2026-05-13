@@ -1,0 +1,103 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Admins of the app",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "User": {
+      "title": "User",
+      "description": "User profile data",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "Rating": {
+      "title": "Rating",
+      "description": "App rating by a user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "rating": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "rating", "createdAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Global app configuration.",
+      "type": "object",
+      "properties": {
+        "latestVersion": { "type": "number" },
+        "latestVersionString": { "type": "string" },
+        "updateMessageAR": { "type": "string" },
+        "updateMessageEN": { "type": "string" },
+        "forceUpdate": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["latestVersion", "latestVersionString", "updatedAt"]
+    },
+    "Challenge": {
+      "title": "Challenge",
+      "description": "A challenge group created by a user.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "description": "Unique 6-character code." },
+        "name": { "type": "string", "description": "Name of the challenge." },
+        "ownerId": { "type": "string", "description": "UID of the user who created it." },
+        "durationDays": { "type": "number", "description": "Duration of the challenge in days." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "endsAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "ownerId", "durationDays", "createdAt", "endsAt"]
+    },
+    "ChallengeMember": {
+      "title": "ChallengeMember",
+      "description": "A user participating in a challenge.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "xp": { "type": "number" },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "xp", "joinedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Stores admin privileges."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Stores user profiles."
+    },
+    "/ratings/{userId}": {
+      "schema": { "$ref": "#/entities/Rating" },
+      "description": "Stores ratings per user."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Stores global app configurations."
+    },
+    "/challenges/{challengeId}": {
+      "schema": { "$ref": "#/entities/Challenge" },
+      "description": "Stores challenge details."
+    },
+    "/challenges/{challengeId}/members/{userId}": {
+      "schema": { "$ref": "#/entities/ChallengeMember" },
+      "description": "Stores member progress for a challenge."
+    }
+  }
+}
