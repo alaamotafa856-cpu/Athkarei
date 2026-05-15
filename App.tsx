@@ -7,38 +7,40 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-import { useEffect } from 'react';
+import { useEffect, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Home, Compass, Trophy, Star, Mic, MessageSquare, LayoutGrid } from 'lucide-react';
+import { Home, Compass, Trophy, Star, Mic, MessageSquare, LayoutGrid, Loader2 } from 'lucide-react';
 import { useStore, Screen } from './store';
 
-import { HomeScreen } from './screens/HomeScreen';
-import { AthkarScreen } from './screens/AthkarScreen';
-import { AthkarCategoriesScreen } from './screens/AthkarCategoriesScreen';
-import { TasbihScreen } from './screens/TasbihScreen';
-import { KidsHomeScreen } from './screens/KidsScreen';
-import { QuranScreen } from './screens/QuranScreen';
-import { TasmeeScreen } from './screens/TasmeeScreen';
-import { HadithQuizScreen } from './screens/HadithQuizScreen';
-import { ChallengesScreen } from './screens/ChallengesScreen';
-import { RewardsScreen } from './screens/RewardsScreen';
-import { AIDuaScreen } from './screens/AIDuaScreen';
-import { FullQuranScreen } from './screens/FullQuranScreen';
-import { SurahScreen } from './screens/SurahScreen';
-import { PrayerTimesScreen } from './screens/PrayerTimesScreen';
-import { HadithLibraryScreen } from './screens/HadithLibraryScreen';
-import { IslamicStoriesScreen } from './screens/IslamicStoriesScreen';
-import { MoreScreen } from './screens/MoreScreen';
-import { AppBackgroundsScreen } from './screens/AppBackgroundsScreen';
-import { StickersScreen } from './screens/StickersScreen';
-import { OnThisDayScreen } from './screens/OnThisDayScreen';
-import { QiblaScreen } from './screens/QiblaScreen';
-import { CalendarScreen } from './screens/CalendarScreen';
-import { FlightPrayerScreen } from './screens/FlightPrayerScreen';
-import { KhatmahScreen } from './screens/KhatmahScreen';
-import { TadabburScreen } from './screens/TadabburScreen';
-import { HappinessWheelScreen } from './screens/HappinessWheelScreen';
-import { MemorizationScreen } from './screens/MemorizationScreen';
+// Lazy loading screens for massive performance boost
+const HomeScreen = lazy(() => import('./screens/HomeScreen').then(m => ({ default: m.HomeScreen })));
+const AthkarScreen = lazy(() => import('./screens/AthkarScreen').then(m => ({ default: m.AthkarScreen })));
+const AthkarCategoriesScreen = lazy(() => import('./screens/AthkarCategoriesScreen').then(m => ({ default: m.AthkarCategoriesScreen })));
+const TasbihScreen = lazy(() => import('./screens/TasbihScreen').then(m => ({ default: m.TasbihScreen })));
+const KidsHomeScreen = lazy(() => import('./screens/KidsScreen').then(m => ({ default: m.KidsHomeScreen })));
+const QuranScreen = lazy(() => import('./screens/QuranScreen').then(m => ({ default: m.QuranScreen })));
+const TasmeeScreen = lazy(() => import('./screens/TasmeeScreen').then(m => ({ default: m.TasmeeScreen })));
+const HadithQuizScreen = lazy(() => import('./screens/HadithQuizScreen').then(m => ({ default: m.HadithQuizScreen })));
+const ChallengesScreen = lazy(() => import('./screens/ChallengesScreen').then(m => ({ default: m.ChallengesScreen })));
+const RewardsScreen = lazy(() => import('./screens/RewardsScreen').then(m => ({ default: m.RewardsScreen })));
+const AIDuaScreen = lazy(() => import('./screens/AIDuaScreen').then(m => ({ default: m.AIDuaScreen })));
+const FullQuranScreen = lazy(() => import('./screens/FullQuranScreen').then(m => ({ default: m.FullQuranScreen })));
+const SurahScreen = lazy(() => import('./screens/SurahScreen').then(m => ({ default: m.SurahScreen })));
+const PrayerTimesScreen = lazy(() => import('./screens/PrayerTimesScreen').then(m => ({ default: m.PrayerTimesScreen })));
+const HadithLibraryScreen = lazy(() => import('./screens/HadithLibraryScreen').then(m => ({ default: m.HadithLibraryScreen })));
+const IslamicStoriesScreen = lazy(() => import('./screens/IslamicStoriesScreen').then(m => ({ default: m.IslamicStoriesScreen })));
+const MoreScreen = lazy(() => import('./screens/MoreScreen').then(m => ({ default: m.MoreScreen })));
+const AppBackgroundsScreen = lazy(() => import('./screens/AppBackgroundsScreen').then(m => ({ default: m.AppBackgroundsScreen })));
+const StickersScreen = lazy(() => import('./screens/StickersScreen').then(m => ({ default: m.StickersScreen })));
+const OnThisDayScreen = lazy(() => import('./screens/OnThisDayScreen').then(m => ({ default: m.OnThisDayScreen })));
+const QiblaScreen = lazy(() => import('./screens/QiblaScreen').then(m => ({ default: m.QiblaScreen })));
+const CalendarScreen = lazy(() => import('./screens/CalendarScreen').then(m => ({ default: m.CalendarScreen })));
+const FlightPrayerScreen = lazy(() => import('./screens/FlightPrayerScreen').then(m => ({ default: m.FlightPrayerScreen })));
+const KhatmahScreen = lazy(() => import('./screens/KhatmahScreen').then(m => ({ default: m.KhatmahScreen })));
+const TadabburScreen = lazy(() => import('./screens/TadabburScreen').then(m => ({ default: m.TadabburScreen })));
+const HappinessWheelScreen = lazy(() => import('./screens/HappinessWheelScreen').then(m => ({ default: m.HappinessWheelScreen })));
+const MemorizationScreen = lazy(() => import('./screens/MemorizationScreen').then(m => ({ default: m.MemorizationScreen })));
+
 import { SettingsDrawer } from './components/SettingsDrawer';
 import { useTranslation } from './i18n';
 import { useAthkarNotifications } from './hooks/useAthkarNotifications';
@@ -50,6 +52,12 @@ import { useChallengeSync } from './hooks/useChallengeSync';
 import { useFirebaseSync } from './hooks/useFirebaseSync';
 import { RateAppModal } from './components/RateAppModal';
 import { UpdateManager } from './components/UpdateManager';
+
+const LoadingFallback = () => (
+  <div className="flex-1 flex items-center justify-center bg-dark">
+    <Loader2 className="w-8 h-8 text-gold animate-spin" />
+  </div>
+);
 
 export default function App() {
   const currentScreen = useStore((s) => s.currentScreen);
@@ -78,10 +86,18 @@ export default function App() {
       useStore.getState().setDeferredPrompt(e);
     };
 
+    const handleAppInstalled = () => {
+      // Clear the deferredPrompt so it can be garbage collected
+      useStore.getState().setDeferredPrompt(null);
+      console.log('PWA was installed');
+    };
+
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
     };
   }, []);
 
@@ -205,7 +221,9 @@ export default function App() {
             transition={{ duration: 0.3, ease: 'easeOut' }}
             className="absolute inset-0 flex flex-col"
           >
-            {getScreenContent()}
+            <Suspense fallback={<LoadingFallback />}>
+              {getScreenContent()}
+            </Suspense>
           </motion.div>
         </AnimatePresence>
       </div>

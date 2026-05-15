@@ -26,6 +26,10 @@ export function SettingsDrawer() {
     deferredPrompt,
   } = useStore();
 
+  const [installHintVisible, setInstallHintVisible] = React.useState(false);
+  const [appInfoVisible, setAppInfoVisible] = React.useState(false);
+  const [apkHintVisible, setApkHintVisible] = React.useState(false);
+
   if (!isSettingsOpen) return null;
 
   const handleShare = async () => {
@@ -358,23 +362,66 @@ export function SettingsDrawer() {
                 <Star size={18} className="text-gold" /> {textMap.rate}
               </button>
 
-              {isInstallable && (
-                <button onClick={async () => {
-                  if (deferredPrompt) {
-                    deferredPrompt.prompt();
-                    const { outcome } = await deferredPrompt.userChoice;
-                    if (outcome === 'accepted') {
-                      useStore.getState().setDeferredPrompt(null);
-                    }
+              <button onClick={async () => {
+                if (deferredPrompt) {
+                  deferredPrompt.prompt();
+                  const { outcome } = await deferredPrompt.userChoice;
+                  if (outcome === 'accepted') {
+                    useStore.getState().setDeferredPrompt(null);
                   }
-                }} className="flex items-center gap-3 p-3 bg-gold/10 border border-gold/30 rounded-xl text-gold hover:bg-gold/20 transition-colors text-sm font-bold">
-                  <Download size={18} className="text-gold" /> {language === 'ar' ? 'تثبيت التطبيق على الجهاز' : 'Install App on Device'}
-                </button>
+                } else {
+                  // Open standalone app url in a new tab if in iframe
+                  const appUrl = "https://ais-pre-4gpgwr66bvwem5c6zinn6c-557225476176.europe-west2.run.app";
+                  if (window.self !== window.top) {
+                     window.open(appUrl, '_blank');
+                  } else {
+                     setInstallHintVisible(true);
+                     setTimeout(() => setInstallHintVisible(false), 8000);
+                  }
+                }
+              }} className="flex items-center justify-between p-3 bg-gold/10 border border-gold/30 rounded-xl text-gold hover:bg-gold/20 transition-colors text-sm font-bold w-full">
+                <div className="flex items-center gap-3">
+                  <Download size={18} className="text-gold" /> {language === 'ar' ? 'تثبيت التطبيق للشاشة الرئيسية' : 'Install to Home Screen'}
+                </div>
+              </button>
+              
+              {installHintVisible && (
+                <div className="p-3 bg-mid border border-gold/50 rounded-xl text-xs text-text leading-relaxed animate-pulse">
+                  {language === 'ar' ? 'لتثبيت التطبيق بشكل مستقل، افتح هذا الرابط في متصفح كروم أو سفاري واضغط على "إضافة إلى الشاشة الرئيسية" (Add to Home screen). سيتحول التطبيق لتطبيق كامل على جهازك.' : 'To install the app, open this link in Chrome/Safari and select "Add to Home screen".'}
+                  <br/><br/>
+                  <a href="https://ais-pre-4gpgwr66bvwem5c6zinn6c-557225476176.europe-west2.run.app" target="_blank" className="underline text-gold">
+                    رابط التطبيق المستقل
+                  </a>
+                </div>
               )}
 
-              <button onClick={() => alert('تطبيق أذكاري\nالإصدار 1.0.0\nمخصص لمساعدة المسلم في الحفاظ على ورده اليومي.\nتصميم وتطوير: مؤمن علاء مصطفى أحمد')} className="flex items-center gap-3 p-3 bg-mid border border-border rounded-xl text-text hover:border-gold transition-colors text-sm">
+              {apkHintVisible && (
+                <div className="p-3 bg-mid border border-gold/50 rounded-xl text-xs text-text leading-relaxed">
+                  {language === 'ar' ? 'بما أن هذا تطبيق ويب، يمكنك الحصول على نفس تجربة الـ APK عبر النقر على زر "تثبيت التطبيق للشاشة الرئيسية" أعلاه. سيقوم النظام بإنشاء التطبيق على هاتفك بدون الحاجة لملف APK خارجي.' : 'Since this is a PWA, you get the exact APK experience by using the "Install to Home Screen" button above.'}
+                </div>
+              )}
+
+              <button onClick={() => {
+                setApkHintVisible(true);
+                setTimeout(() => setApkHintVisible(false), 8000);
+              }} className="flex items-center justify-between p-3 bg-mid border border-border rounded-xl text-text hover:border-gold transition-colors text-sm font-bold w-full">
+                <div className="flex items-center gap-3">
+                  <Download size={18} className="text-gray-400" /> {language === 'ar' ? 'تحميل كملف APK' : 'Download as APK'}
+                </div>
+              </button>
+
+              <button onClick={() => {
+                setAppInfoVisible(true);
+                setTimeout(() => setAppInfoVisible(false), 5000);
+              }} className="flex items-center gap-3 p-3 bg-mid border border-border rounded-xl text-text hover:border-gold transition-colors text-sm">
                 <Info size={18} className="text-gold" /> {textMap.info}
               </button>
+
+              {appInfoVisible && (
+                <div className="p-3 bg-mid border border-border rounded-xl text-xs text-text leading-relaxed text-center">
+                  تطبيق أذكاري<br/>الإصدار 1.0.0<br/>مخصص لمساعدة المسلم في الحفاظ على ورده اليومي.<br/>تصميم وتطوير: مؤمن علاء مصطفى أحمد
+                </div>
+              )}
               
               <a 
                 href="https://wa.me/201210055036" 

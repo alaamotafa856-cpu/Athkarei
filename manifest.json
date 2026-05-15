@@ -2,27 +2,157 @@
   "name": "أذكاري",
   "short_name": "أذكاري",
   "description": "تطبيق متكامل للأذكار اليومية ومواقيت الصلاة",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "https://athkare-7u9y.vercel.app/",
+  "scope": "https://athkare-7u9y.vercel.app/",
   "display": "standalone",
   "background_color": "#0d1b11",
   "theme_color": "#9ca875",
+  "dir": "rtl",
+  "lang": "ar",
+  "orientation": "any",
+  "iarc_rating_id": "e84b072d-71b3-4d3e-86ae-31a8ce4e53b7",
+  "display_override": [
+    "tabbed",
+    "standalone",
+    "window-controls-overlay",
+    "fullscreen",
+    "minimal-ui",
+    "browser"
+  ],
+  "categories": [
+    "lifestyle",
+    "education",
+    "books",
+    "utilities"
+  ],
+  "id": "com.athkari.app",
   "icons": [
     {
       "src": "/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "الأذكار",
+      "short_name": "الأذكار",
+      "description": "الذهاب إلى الأذكار",
+      "url": "/?tab=athkar",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    },
+    {
+      "name": "القرآن",
+      "short_name": "القرآن",
+      "description": "قراءة القرآن الكريم",
+      "url": "/?tab=quran",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    }
+  ],
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "protocol_handlers": [
+    {
+      "protocol": "web+athkari",
+      "url": "/?link=%s"
+    }
+  ],
+  "share_target": {
+    "action": "/share",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "edge_side_panel": {
+    "preferred_width": 400
+  },
+  "scope_extensions": [
+    {
+      "origin": "*.run.app"
+    },
+    {
+      "origin": "*.vercel.app"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://ais-pre-4gpgwr66bvwem5c6zinn6c-557225476176.europe-west2.run.app/manifest.json"
+    }
+  ],
+  "prefer_related_applications": false,
+  "screenshots": [
+    {
+      "src": "/screenshot-wide.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide"
+    },
+    {
+      "src": "/screenshot-narrow.png",
+      "sizes": "720x1280",
+      "type": "image/png",
+      "form_factor": "narrow"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "/",
+      "accept": {
+        "text/plain": [".txt"]
+      }
+    }
+  ],
+  "note_taking": {
+    "new_note_url": "/?tab=athkar&action=new_note"
+  },
+  "widgets": [
+    {
+      "name": "Athkar Widget",
+      "short_name": "Athkar",
+      "description": "Daily Athkar",
+      "tag": "athkar",
+      "ms_ac_template": "/widget_template.json",
+      "data": "/widget_data.json",
+      "type": "application/json"
     }
   ]
 }

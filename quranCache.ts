@@ -1,4 +1,4 @@
-export const CACHE_NAME = 'quran-offline-v1';
+export const CACHE_NAME = 'quran-offline-v2';
 
 export async function fetchWithCache(url: string, forceNetwork = false) {
   const cache = await caches.open(CACHE_NAME);
@@ -45,7 +45,7 @@ export async function downloadSurahAudio(surahNumber: number, reciter: string, a
           const isCached = await cache.match(ayah.audio);
           if (!isCached) {
             try {
-              const res = await fetch(ayah.audio, { mode: 'no-cors' });
+              const res = await fetch(ayah.audio);
               await cache.put(ayah.audio, res.clone());
             } catch (e) {
               console.error("Failed to download ayah audio", e);

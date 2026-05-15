@@ -134,6 +134,10 @@ export function AthkarScreen({ type }: { type: AthkarType }) {
       setIsPlaying(false);
     } else {
       if (audioRef.current) {
+         if (audioRef.current.src !== currentDhikr.audio && !audioRef.current.src.endsWith(currentDhikr.audio)) {
+             audioRef.current.src = currentDhikr.audio;
+             audioRef.current.load();
+         }
          const playPromise = audioRef.current.play();
          if (playPromise !== undefined) {
              playPromise.then(() => {

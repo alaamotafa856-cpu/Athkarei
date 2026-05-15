@@ -221,6 +221,7 @@ export function SurahScreen() {
       // If continuing same loaded ayah
       if (audioRef.current.src !== ayah.audio && !audioRef.current.src.endsWith(ayah.audio)) {
         audioRef.current.src = ayah.audio;
+        audioRef.current.load();
       }
       
       const playPromise = audioRef.current.play();
